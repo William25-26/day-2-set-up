@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 Continuation Playbook</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg-primary: #0a0e17;
+    --bg-secondary: #111827;
+    --bg-card: #1a2332;
+    --bg-card-hover: #1f2b3d;
+    --border: #2a3a52;
+    --text-primary: #e8edf5;
+    --text-secondary: #8b9dc3;
+    --text-muted: #5a6f8f;
+    --accent-green: #10b981;
+    --accent-green-dim: rgba(16, 185, 129, 0.15);
+    --accent-red: #ef4444;
+    --accent-red-dim: rgba(239, 68, 68, 0.15);
+    --accent-blue: #3b82f6;
+    --accent-blue-dim: rgba(59, 130, 246, 0.15);
+    --accent-amber: #f59e0b;
+    --accent-amber-dim: rgba(245, 158, 11, 0.15);
+    --accent-purple: #8b5cf6;
+    --accent-purple-dim: rgba(139, 92, 246, 0.15);
+    --accent-cyan: #06b6d4;
+    --accent-cyan-dim: rgba(6, 182, 212, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .container { max-width: 1440px; margin: 0 auto; padding: 24px 32px; }
+
+  /* HEADER */
+  .header {
+    text-align: center; margin-bottom: 32px; padding: 32px;
+    background: linear-gradient(135deg, rgba(59,130,246,0.08), rgba(139,92,246,0.08));
+    border: 1px solid var(--border); border-radius: 16px;
+  }
+  .header h1 {
+    font-size: 2rem; font-weight: 800; letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6, #06b6d4);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;
+  }
+  .header .subtitle { color: var(--text-secondary); font-size: 0.95rem; }
+  .header .sample-badge {
+    display: inline-block; margin-top: 12px; padding: 4px 16px;
+    background: var(--accent-blue-dim); border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 20px; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem; color: var(--accent-blue); font-weight: 600;
+  }
+
+  /* TAB NAV */
+  .tab-nav {
+    display: flex; gap: 4px; margin-bottom: 24px;
+    background: var(--bg-secondary); padding: 4px; border-radius: 12px;
+    border: 1px solid var(--border); overflow-x: auto;
+  }
+  .tab-btn {
+    flex: 1; padding: 10px 16px; border: none; background: transparent;
+    color: var(--text-secondary); font-family: 'Inter', sans-serif;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    border-radius: 8px; transition: all 0.2s; white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--bg-card); color: var(--text-primary); }
+  .tab-btn.active { background: var(--accent-blue); color: #fff; box-shadow: 0 2px 8px rgba(59,130,246,0.3); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* STAT CARDS */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; transition: all 0.2s;
+  }
+  .stat-card:hover { border-color: var(--accent-blue); background: var(--bg-card-hover); transform: translateY(-1px); }
+  .stat-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px; }
+  .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+  .stat-sub { font-size: 0.78rem; color: var(--text-secondary); margin-top: 4px; }
+  .green { color: var(--accent-green); }
+  .red { color: var(--accent-red); }
+  .blue { color: var(--accent-blue); }
+  .amber { color: var(--accent-amber); }
+  .purple { color: var(--accent-purple); }
+  .cyan { color: var(--accent-cyan); }
+
+  /* SECTION */
+  .section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* TABLES */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .data-table th { text-align: left; padding: 10px 14px; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .data-table td { padding: 10px 14px; border-bottom: 1px solid rgba(42,58,82,0.5); font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+  .data-table tr:hover td { background: rgba(59,130,246,0.05); }
+  .data-table .label-cell { font-family: 'Inter', sans-serif; font-weight: 600; color: var(--text-primary); }
+
+  /* BAR CHART */
+  .bar-chart { margin: 16px 0; }
+  .bar-row { display: flex; align-items: center; margin-bottom: 8px; gap: 10px; }
+  .bar-label { width: 140px; font-size: 0.78rem; color: var(--text-secondary); text-align: right; flex-shrink: 0; font-weight: 500; }
+  .bar-track { flex: 1; height: 28px; background: rgba(42,58,82,0.3); border-radius: 6px; overflow: hidden; position: relative; }
+  .bar-fill { height: 100%; border-radius: 6px; transition: width 0.6s ease; display: flex; align-items: center; padding-left: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 600; color: #fff; min-width: 50px; }
+
+  /* ZONE VIS */
+  .zone-container { position: relative; margin: 24px 0; padding: 20px 0; }
+  .zone-axis { position: relative; height: 60px; background: linear-gradient(90deg, var(--accent-red-dim), rgba(42,58,82,0.2) 40%, var(--accent-green-dim)); border-radius: 8px; border: 1px solid var(--border); display: flex; align-items: center; }
+  .zone-marker { position: absolute; top: -28px; transform: translateX(-50%); text-align: center; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .zone-marker .marker-line { width: 2px; height: 16px; margin: 2px auto; border-radius: 1px; }
+  .zone-marker .marker-val { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; font-weight: 700; }
+  .zone-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.72rem; color: var(--text-muted); font-weight: 500; }
+
+  /* CHECKLIST */
+  .checklist { list-style: none; padding: 0; }
+  .checklist li { padding: 10px 14px; border-left: 3px solid var(--border); margin-bottom: 6px; font-size: 0.88rem; color: var(--text-secondary); background: rgba(42,58,82,0.15); border-radius: 0 8px 8px 0; transition: all 0.2s; }
+  .checklist li:hover { border-left-color: var(--accent-blue); background: rgba(59,130,246,0.05); }
+  .checklist li strong { color: var(--text-primary); font-weight: 600; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* PILLS */
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.72rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .pill-green { background: var(--accent-green-dim); color: var(--accent-green); }
+  .pill-red { background: var(--accent-red-dim); color: var(--accent-red); }
+  .pill-blue { background: var(--accent-blue-dim); color: var(--accent-blue); }
+  .pill-amber { background: var(--accent-amber-dim); color: var(--accent-amber); }
+
+  /* INSIGHT */
+  .insight-box { background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.06)); border: 1px solid rgba(59,130,246,0.2); border-radius: 10px; padding: 16px 20px; margin-top: 16px; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; }
+  .insight-box strong { color: var(--accent-blue); }
+
+  .footer { text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.75rem; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Day 2 Continuation Playbook</h1>
+    <div class="subtitle">Small Cap Gap & Momentum â Breakout Above Prior Day High</div>
+    <div class="sample-badge">13,192 trades analyzed &bull; 2018â2025</div>
+  </div>
+
+  <!-- TAB NAV -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('overview', this)">Overview</button>
+    <button class="tab-btn" onclick="showTab('breakout', this)">Breakout Scenarios</button>
+    <button class="tab-btn" onclick="showTab('filters', this)">Gap Filters</button>
+    <button class="tab-btn" onclick="showTab('expected', this)">Expected Move Zones</button>
+    <button class="tab-btn" onclick="showTab('checklist', this)">Trade Checklist</button>
+  </div>
+
+  <!-- ============ OVERVIEW ============ -->
+  <div id="tab-overview" class="tab-content active">
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total D2 Samples</div>
+        <div class="stat-value blue">13,192</div>
+        <div class="stat-sub">All years combined</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">D2 Green From Open</div>
+        <div class="stat-value green">40.6%</div>
+        <div class="stat-sub">Close &gt; Open on Day 2</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Median D2 Close vs Open</div>
+        <div class="stat-value red">-2.10%</div>
+        <div class="stat-sub">Mean: -1.14%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Breakout Rate</div>
+        <div class="stat-value purple">39.0%</div>
+        <div class="stat-sub">D2 High &gt; D1 High</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg D2 High From Open</div>
+        <div class="stat-value cyan">12.07%</div>
+        <div class="stat-sub">Median: 4.47%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Median D2 Fade From High</div>
+        <div class="stat-value red">6.05%</div>
+        <div class="stat-sub">Mean: 8.42%</div>
+      </div>
+    </div>
+
+    <!-- D2 Gap Distribution -->
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-blue)"></span> Day 2 Gap Distribution</div>
+      <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+        <div class="stat-card">
+          <div class="stat-label">Gap Up (any)</div>
+          <div class="stat-value green" style="font-size:1.3rem;">4,955</div>
+          <div class="stat-sub">37.6% of all D2s &bull; 78.2% breakout</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Gap Up &gt;20%</div>
+          <div class="stat-value green" style="font-size:1.3rem;">806</div>
+          <div class="stat-sub">6.1% of all D2s &bull; 96.0% breakout</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Gap Up 0â20%</div>
+          <div class="stat-value amber" style="font-size:1.3rem;">4,149</div>
+          <div class="stat-sub">31.5% of all D2s &bull; 74.7% breakout</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Gap Down</div>
+          <div class="stat-value red" style="font-size:1.3rem;">8,177</div>
+          <div class="stat-sub">62.0% of all D2s &bull; 15.5% breakout</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- YoY -->
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-purple)"></span> Year-over-Year Breakout Rate</div>
+      <div class="bar-chart" id="yoy-chart"></div>
+    </div>
+
+    <div class="insight-box">
+      <strong>Key Insight:</strong> Nearly 4 in 10 Day 1 runners break above D1 high on Day 2. But only 40.6% close green from open â the fade is real. The median D2 close is -2.10% from open. The edge is in catching the <strong>intraday move</strong>, not the close. <strong>D2 premarket is the #1 predictor</strong> â stocks with D2 PM high &gt;10% break out at 69.3%. Gap direction matters enormously: gap-ups break out 78.2% of the time vs only 15.5% for gap-downs.
+    </div>
+  </div>
+
+  <!-- ============ BREAKOUT SCENARIOS ============ -->
+  <div id="tab-breakout" class="tab-content">
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">D2 Breakouts Above D1 High</div>
+        <div class="stat-value green">5,142</div>
+        <div class="stat-sub">39.0% of all D2 plays</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg High From Open</div>
+        <div class="stat-value cyan">30.86%</div>
+        <div class="stat-sub">Median: 16.92%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg D2 Close Change</div>
+        <div class="stat-value green">+2.19%</div>
+        <div class="stat-sub">When breakout occurs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Green Close Rate</div>
+        <div class="stat-value amber">49.7%</div>
+        <div class="stat-sub">Close &gt; Open in breakouts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Extension Above D1 High</div>
+        <div class="stat-value purple">41.20%</div>
+        <div class="stat-sub">Median: 12.87%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Breakout + Green Close</div>
+        <div class="stat-value green">2,555</div>
+        <div class="stat-sub">49.7% of breakouts</div>
+      </div>
+    </div>
+
+    <!-- By D1 Strength -->
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-green)"></span> Breakout Rate by Day 1 Strength</div>
+      <table class="data-table">
+        <thead>
+          <tr><th>D1 Move</th><th>Trades</th><th>Breakout Rate</th><th>Avg D2 High</th><th>Avg D2 Change</th><th>D2 Green %</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="label-cell">Strong D1 (&gt;50%)</td>
+            <td>3,155</td>
+            <td><span class="pill pill-amber">28.1%</span></td>
+            <td class="cyan">16.73%</td>
+            <td class="red">-4.27%</td>
+            <td>38.0%</td>
+          </tr>
+          <tr>
+            <td class="label-cell">Medium D1 (20â50%)</td>
+            <td>9,985</td>
+            <td><span class="pill pill-green">42.4%</span></td>
+            <td class="cyan">10.62%</td>
+            <td class="red">-0.59%</td>
+            <td>41.4%</td>
+          </tr>
+          <tr>
+            <td class="label-cell">Weak D1 (0â20%)</td>
+            <td>52</td>
+            <td><span class="pill pill-green">48.1%</span></td>
+            <td class="cyan">7.58%</td>
+            <td class="green">+1.53%</td>
+            <td>50.0%</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="insight-box">
+        <strong>Paradox alert:</strong> Stronger D1 moves have <strong>lower</strong> breakout rates (28.1% vs 42.4%). The &gt;50% D1 runners are often overextended and fade hard. The sweet spot is the <strong>20â50% D1 range</strong> â highest breakout rate with the largest sample. When big D1 runners DO break out, the moves are larger (16.73% avg high), but you're fighting worse odds.
+      </div>
+    </div>
+
+    <!-- By Premarket -->
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-amber)"></span> Breakout Likelihood by D2 Premarket</div>
+      <table class="data-table">
+        <thead>
+          <tr><th>D2 Premarket</th><th>Trades</th><th>Breakout Rate</th><th>Avg D2 High</th><th>D2 Green %</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="label-cell">Hot PM (&gt;10%)</td>
+            <td>2,666</td>
+            <td><span class="pill pill-green">69.3%</span></td>
+            <td class="green">35.74%</td>
+            <td>33.8%</td>
+          </tr>
+          <tr>
+            <td class="label-cell">Warm PM (0â10%)</td>
+            <td>5,005</td>
+            <td><span class="pill pill-amber">37.9%</span></td>
+            <td class="cyan">6.22%</td>
+            <td>43.0%</td>
+          </tr>
+          <tr>
+            <td class="label-cell">Red PM (&lt;0%)</td>
+            <td>2,508</td>
+            <td><span class="pill pill-red">9.8%</span></td>
+            <td class="red">-2.16%</td>
+            <td>44.9%</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="insight-box">
+        <strong>The premarket tells the story.</strong> A hot PM (&gt;10% above D1 close) gives you a <strong>69.3% breakout probability</strong> â 7x the rate of a red premarket (9.8%). But hot PM plays close green only 33.8%, meaning the fade from D2 high is aggressive. <strong>The edge is in the intraday move, not the close.</strong>
+      </div>
+    </div>
+
+    <!-- By Float -->
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-cyan)"></span> Breakout Rate by Float Size</div>
+      <div class="bar-chart" id="float-chart"></div>
+      <div class="insight-box">
+        <strong>Surprising:</strong> Larger floats (50Mâ500M) actually show <strong>higher</strong> breakout rates (49â57%) than very low floats (0â1M at 16.9%). This is because larger float stocks tend to have smaller D1 highs relative to their close (less intraday swings), making the D1 high level easier to reclaim on D2. <strong>Don't assume low float = better continuation.</strong>
+      </div>
+    </div>
+
+    <!-- Halts & SSR -->
+    <div class="two-col">
+      <div class="section">
+        <div class="section-title"><span class="dot" style="background:var(--accent-red)"></span> D1 Halts Impact on D2</div>
+        <table class="data-table">
+          <thead><tr><th>D1 Halts</th><th>Trades</th><th>Breakout</th><th>Green %</th></tr></thead>
+          <tbody>
+            <tr><td class="label-cell">1â3 Halts</td><td>1,343</td><td><span class="pill pill-amber">25.1%</span></td><td>41.8%</td></tr>
+            <tr><td class="label-cell">4+ Halts</td><td>510</td><td><span class="pill pill-red">20.6%</span></td><td>30.6%</td></tr>
+          </tbody>
+        </table>
+        <div class="insight-box" style="font-size:0.8rem;">
+          <strong>More D1 halts = worse D2 outcomes.</strong> Stocks that halt 4+ times on D1 only break out 20.6% on D2 and close green just 30.6%. The hype exhausts itself.
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title"><span class="dot" style="background:var(--accent-amber)"></span> Short Sale Restriction (SSR) Impact on D2</div>
+        <table class="data-table">
+          <thead><tr><th>SSR Status</th><th>Trades</th><th>Breakout</th><th>D2 Green %</th></tr></thead>
+          <tbody>
+            <tr><td class="label-cell">SSR On</td><td>2,471</td><td><span class="pill pill-amber">35.7%</span></td><td>38.7%</td></tr>
+            <tr><td class="label-cell">SSR Off</td><td>10,721</td><td><span class="pill pill-green">39.7%</span></td><td>41.1%</td></tr>
+          </tbody>
+        </table>
+        <div class="insight-box" style="font-size:0.8rem;">
+          <strong>Short sale restriction has minimal impact</strong> â 35.7% vs 39.7% breakout rate. SSR being on is slightly negative but not a dealbreaker. Focus on premarket and gap direction instead.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ GAP FILTERS ============ -->
+  <div id="tab-filters" class="tab-content">
+
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-green)"></span> Gap Up D2 â All Gap Ups (&gt;0%)</div>
+      <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+        <div class="stat-card"><div class="stat-label">Count</div><div class="stat-value blue" style="font-size:1.4rem;">4,955</div><div class="stat-sub">37.6% of all D2s</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Gap</div><div class="stat-value green" style="font-size:1.4rem;">+12.34%</div></div>
+        <div class="stat-card"><div class="stat-label">Breakout Rate</div><div class="stat-value purple" style="font-size:1.4rem;">78.2%</div></div>
+        <div class="stat-card"><div class="stat-label">Avg D2 High</div><div class="stat-value cyan" style="font-size:1.4rem;">29.23%</div></div>
+        <div class="stat-card"><div class="stat-label">D2 Green</div><div class="stat-value amber" style="font-size:1.4rem;">36.1%</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Fade</div><div class="stat-value red" style="font-size:1.4rem;">20.23%</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-amber)"></span> Big Gap Up D2 (&gt;20%)</div>
+      <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+        <div class="stat-card"><div class="stat-label">Count</div><div class="stat-value blue" style="font-size:1.4rem;">806</div><div class="stat-sub">6.1% of all D2s</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Gap</div><div class="stat-value green" style="font-size:1.4rem;">+48.04%</div></div>
+        <div class="stat-card"><div class="stat-label">Breakout Rate</div><div class="stat-value green" style="font-size:1.4rem;">96.0%</div></div>
+        <div class="stat-card"><div class="stat-label">Avg D2 High</div><div class="stat-value cyan" style="font-size:1.4rem;">90.12%</div></div>
+        <div class="stat-card"><div class="stat-label">D2 Green</div><div class="stat-value amber" style="font-size:1.4rem;">30.5%</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Fade</div><div class="stat-value red" style="font-size:1.4rem;">45.92%</div></div>
+      </div>
+      <div class="insight-box">
+        <strong>Big gaps = massive intraday moves, massive fades.</strong> 96% breakout rate and 90% avg high from open â but only 30.5% close green with a 45.92% avg fade. These are <strong>quick in-and-out trades only</strong>. Take profits fast, trail tight, and never hold into close.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-cyan)"></span> Small Gap Up D2 (0â20%)</div>
+      <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+        <div class="stat-card"><div class="stat-label">Count</div><div class="stat-value blue" style="font-size:1.4rem;">4,149</div><div class="stat-sub">31.5% of all D2s</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Gap</div><div class="stat-value green" style="font-size:1.4rem;">+5.40%</div></div>
+        <div class="stat-card"><div class="stat-label">Breakout Rate</div><div class="stat-value green" style="font-size:1.4rem;">74.7%</div></div>
+        <div class="stat-card"><div class="stat-label">Avg D2 High</div><div class="stat-value cyan" style="font-size:1.4rem;">17.40%</div></div>
+        <div class="stat-card"><div class="stat-label">D2 Green</div><div class="stat-value green" style="font-size:1.4rem;">37.2%</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Fade</div><div class="stat-value red" style="font-size:1.4rem;">15.24%</div></div>
+      </div>
+      <div class="insight-box">
+        <strong>The sweet spot for risk/reward.</strong> 74.7% breakout rate with a more manageable 15.24% avg fade. These stocks haven't overextended yet on the gap, leaving more room to run. The <strong>small gap + hot premarket</strong> combo is your A+ setup.
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-red)"></span> Gap Down D2</div>
+      <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));">
+        <div class="stat-card"><div class="stat-label">Count</div><div class="stat-value blue" style="font-size:1.4rem;">8,177</div><div class="stat-sub">62.0% of all D2s</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Gap</div><div class="stat-value red" style="font-size:1.4rem;">-7.96%</div></div>
+        <div class="stat-card"><div class="stat-label">Breakout Rate</div><div class="stat-value red" style="font-size:1.4rem;">15.5%</div></div>
+        <div class="stat-card"><div class="stat-label">Avg D2 High</div><div class="stat-value amber" style="font-size:1.4rem;">1.65%</div></div>
+        <div class="stat-card"><div class="stat-label">D2 Green</div><div class="stat-value green" style="font-size:1.4rem;">43.7%</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Fade</div><div class="stat-value amber" style="font-size:1.4rem;">1.27%</div></div>
+      </div>
+      <div class="insight-box">
+        <strong>Gap downs are a different game.</strong> Only 15.5% break above D1 high. The avg D2 high is just 1.65% from open. However, 43.7% close green â because expectations are already low. These are <strong>NOT continuation breakout setups</strong>. If you play gap-downs, it's a reclaim/bounce trade with tight targets.
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ EXPECTED MOVE ZONES ============ -->
+  <div id="tab-expected" class="tab-content">
+
+    <!-- D2 High Zone -->
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-cyan)"></span> D2 High From Open â Where Do Most Plays Top Out?</div>
+      <div class="zone-container">
+        <div class="zone-axis">
+          <div class="zone-marker" style="left:10%"><div class="marker-val red">-7.42%</div><div class="marker-line" style="background:var(--accent-red)"></div><span style="color:var(--text-muted)">Worst 10%</span></div>
+          <div class="zone-marker" style="left:25%"><div class="marker-val red">-1.27%</div><div class="marker-line" style="background:var(--accent-amber)"></div><span style="color:var(--text-muted)">Bottom 25%</span></div>
+          <div class="zone-marker" style="left:45%"><div class="marker-val amber">4.47%</div><div class="marker-line" style="background:var(--accent-amber)"></div><span style="color:var(--text-muted)">MEDIAN</span></div>
+          <div class="zone-marker" style="left:65%"><div class="marker-val green">15.03%</div><div class="marker-line" style="background:var(--accent-green)"></div><span style="color:var(--text-muted)">Top 25%</span></div>
+          <div class="zone-marker" style="left:85%"><div class="marker-val green">34.62%</div><div class="marker-line" style="background:var(--accent-green)"></div><span style="color:var(--text-muted)">Top 10%</span></div>
+        </div>
+        <div class="zone-labels"><span>Worst Case</span><span>Expected Range</span><span>Best Case</span></div>
+      </div>
+      <div class="insight-box">
+        <strong>Half of all D2 plays</strong> make a high of at least 4.47% above open. 75% of the time, the high is within -1.27% of open (barely dips). The top 10% rip 34.62%+. <strong>Realistic target zone: 4.5%â15% (where most plays land).</strong>
+      </div>
+    </div>
+
+    <!-- D2 Close & Fade -->
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-green)"></span> D2 Close From Open & Fade â Range of Outcomes</div>
+      <table class="data-table">
+        <thead><tr><th>Metric</th><th>Worst 10%</th><th>Bottom 25%</th><th>MEDIAN</th><th>Top 25%</th><th>Top 10%</th><th>Average</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="label-cell">D2 Close vs Open</td>
+            <td class="red">-16.47%</td>
+            <td class="red">-8.94%</td>
+            <td class="red">-2.10%</td>
+            <td class="green">+4.67%</td>
+            <td class="green">+13.58%</td>
+            <td class="red">-1.14%</td>
+          </tr>
+          <tr>
+            <td class="label-cell">D2 Fade From High</td>
+            <td class="green">-6.60%</td>
+            <td class="green">0.26%</td>
+            <td class="amber">6.05%</td>
+            <td class="red">15.27%</td>
+            <td class="red">28.28%</td>
+            <td class="red">8.42%</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="insight-box">
+        <strong>The typical D2 close is -2.10% from open</strong> â most Day 2 plays close red. The edge is in the intraday move. The typical fade from high is 6.05%, but <strong>1 in 4 plays fades 15%+ from the high of day</strong>. Scale out aggressively. On the flip side, the best 10% of plays barely fade at all â they close at or near their high.
+      </div>
+    </div>
+
+    <!-- Breakout Move Zones -->
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-purple)"></span> Breakout Plays â How Far Do They Run From Open?</div>
+      <div class="zone-container">
+        <div class="zone-axis">
+          <div class="zone-marker" style="left:12%"><div class="marker-val amber">4.22%</div><div class="marker-line" style="background:var(--accent-amber)"></div><span style="color:var(--text-muted)">Weakest 10%</span></div>
+          <div class="zone-marker" style="left:28%"><div class="marker-val green">8.12%</div><div class="marker-line" style="background:var(--accent-green)"></div><span style="color:var(--text-muted)">Bottom 25%</span></div>
+          <div class="zone-marker" style="left:46%"><div class="marker-val green">16.92%</div><div class="marker-line" style="background:var(--accent-green)"></div><span style="color:var(--text-muted)">TYPICAL</span></div>
+          <div class="zone-marker" style="left:68%"><div class="marker-val green">33.74%</div><div class="marker-line" style="background:var(--accent-green)"></div><span style="color:var(--text-muted)">Top 25%</span></div>
+          <div class="zone-marker" style="left:86%"><div class="marker-val green">65.33%</div><div class="marker-line" style="background:var(--accent-green)"></div><span style="color:var(--text-muted)">Top 10%</span></div>
+        </div>
+        <div class="zone-labels"><span>Floor</span><span>Expected Breakout Range</span><span>Parabolic</span></div>
+      </div>
+      <div class="insight-box">
+        <strong>When breakout happens, expect bigger moves.</strong> The typical breakout D2 high is 16.92% from open (vs 4.47% for all D2s). The best 25% rip 33.74%+ and top 10% go 65%+. Even the weakest breakouts still move 4.22%. The <strong>extension above D1 high</strong> averages 41.20% with a typical extension of 12.87%.
+      </div>
+    </div>
+
+    <!-- D2 Gap Percentiles -->
+    <div class="section">
+      <div class="section-title"><span class="dot" style="background:var(--accent-amber)"></span> D2 Gap % â Range of Outcomes (From D1 Close)</div>
+      <table class="data-table">
+        <thead><tr><th></th><th>Worst 10%</th><th>Bottom 25%</th><th>TYPICAL</th><th>Top 25%</th><th>Top 10%</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="label-cell">D2 Gap From D1 Close</td>
+            <td class="red">-14.26%</td>
+            <td class="red">-7.32%</td>
+            <td class="red">-1.53%</td>
+            <td class="green">+2.46%</td>
+            <td class="green">+12.60%</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="insight-box">
+        <strong>62% of D2s gap down.</strong> The median gap is -1.53%. Only 10% of D2s gap up more than 12.60%. When you see a stock gapping up significantly on D2, that alone is a strong signal â it puts you in a minority of setups with elevated breakout odds.
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TRADE CHECKLIST ============ -->
+  <div id="tab-checklist" class="tab-content">
+
+    <div class="two-col">
+      <div class="section">
+        <div class="section-title"><span class="dot" style="background:var(--accent-green)"></span> Pre-Market Checklist</div>
+        <ul class="checklist">
+          <li><strong>D1 Move Quality:</strong> Was D1 a 20â50% runner? (sweet spot â 42.4% breakout rate across 9,985 trades)</li>
+          <li><strong>D2 Premarket High:</strong> Is premarket &gt;10% above D1 close? (69.3% breakout probability across 2,666 trades)</li>
+          <li><strong>D2 Gap Direction:</strong> Is it gapping up? (78.2% breakout for any gap up vs 15.5% gap down)</li>
+          <li><strong>Volume Confirmation:</strong> Is premarket volume building with consistent bids?</li>
+          <li><strong>Float Awareness:</strong> Larger floats (50M+) have higher breakout rates but smaller moves. Very low floats (0â1M) have wilder action but only 16.9% breakout rate</li>
+          <li><strong>D1 Close Strength:</strong> Did D1 close near highs or fade? Close near highs = stronger D2</li>
+          <li><strong>Halt Check:</strong> 4+ halts on D1 = only 20.6% breakout rate and 30.6% green. Be cautious</li>
+          <li><strong>Catalyst Persistence:</strong> Is the D1 catalyst still driving interest? (PR, earnings, FDA, etc.)</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="dot" style="background:var(--accent-blue)"></span> Entry Rules</div>
+        <ul class="checklist">
+          <li><strong>A+ Setup:</strong> Small gap up (0â20%) + hot premarket (&gt;10%) + D1 was 20â50% move. This combo has the best risk/reward profile</li>
+          <li><strong>Breakout Entry:</strong> Buy the break above D1 high with volume. Stop below D1 high (now support)</li>
+          <li><strong>Gap & Go Entry:</strong> If gapping &gt;20%, expect 45.92% avg fade. Wait for first pullback or only trade the initial push at open</li>
+          <li><strong>Reclaim Entry:</strong> If opens below D1 high, wait for reclaim with a higher low pattern before entry</li>
+          <li><strong>Position Size:</strong> Based on expected moves â the typical D2 high is 4.47% (all plays) or 16.92% (breakouts only). Size accordingly</li>
+          <li><strong>Avoid:</strong> Red premarket plays for breakout setups (only 9.8% rate). Gap downs for continuation (15.5% rate)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="section">
+        <div class="section-title"><span class="dot" style="background:var(--accent-amber)"></span> Exit Strategy</div>
+        <ul class="checklist">
+          <li><strong>Scale Out 1:</strong> Take 1/3 at +5â8% from entry (where the typical D2 play tops out)</li>
+          <li><strong>Scale Out 2:</strong> Take 1/3 at +15â17% (where the typical breakout play tops out)</li>
+          <li><strong>Runner:</strong> Trail stop on final 1/3 â only 1 in 10 breakouts go 65%+</li>
+          <li><strong>Fade Alert:</strong> The typical fade from the high of day is 6.05%. If you see a 6%+ pullback from the high with volume, consider exiting entirely</li>
+          <li><strong>Time Exit:</strong> Most D2 highs hit in first 30â60 min. If no move by 10:30, reassess</li>
+          <li><strong>Close Warning:</strong> The typical D2 close is -2.10% from open. Don't hold hoping for a green close</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><span class="dot" style="background:var(--accent-red)"></span> Risk Management</div>
+        <ul class="checklist">
+          <li><strong>Max Loss:</strong> The worst 10% of D2s drop -7.42% from open. Plan for worst case and size accordingly</li>
+          <li><strong>Big Gap Caution:</strong> Gap ups &gt;20% fade an avg of 45.92% from their high. Quick in-and-out only, never hold overnight</li>
+          <li><strong>Don't Stack Plays:</strong> Avoid running multiple D2 trades at once â they tend to move together based on overall market conditions</li>
+          <li><strong>Overextended D1s:</strong> D1 moves &gt;50% have only a 28.1% breakout rate and -4.27% avg close change. Lower your conviction here</li>
+          <li><strong>Reality Check:</strong> Overall, 59.4% of D2s close red from open. The majority fade. Trade the move, not the hope</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section" style="border: 1px solid rgba(239,68,68,0.3); background: linear-gradient(135deg, rgba(239,68,68,0.05), rgba(239,68,68,0.02));">
+      <div class="section-title" style="color: var(--accent-red);"><span class="dot" style="background:var(--accent-red)"></span> Hard Rules â Never Break</div>
+      <ul class="checklist">
+        <li style="border-left-color: var(--accent-red);"><strong>Never chase a big gap up (&gt;20%) at the open.</strong> Avg fade is 45.92% from high. Wait for the pullback or scalp only.</li>
+        <li style="border-left-color: var(--accent-red);"><strong>Never hold a D2 play into close expecting green.</strong> Median close is -2.10% from open. Take your intraday gains.</li>
+        <li style="border-left-color: var(--accent-red);"><strong>Never play a red premarket for a continuation breakout.</strong> 9.8% breakout rate means 9 out of 10 won't work.</li>
+        <li style="border-left-color: var(--accent-red);"><strong>Never add to a losing D2 position.</strong> If your breakout thesis is wrong, the fade accelerates fast.</li>
+        <li style="border-left-color: var(--accent-red);"><strong>Never ignore the fade stats.</strong> 1 in 4 plays fades 15%+ from the high of day. Have your exit plan before entry.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Day 2 Continuation Playbook &bull; Built from 13,192 small cap trades &bull; 2018â2025
+</div>
+
+<script>
+function showTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// YoY bar chart
+const yoyData = [
+  {year:2018, count:686, breakout:41.0, green:32.8},
+  {year:2019, count:748, breakout:39.8, green:37.7},
+  {year:2020, count:2000, breakout:43.9, green:40.6},
+  {year:2021, count:1974, breakout:39.4, green:36.8},
+  {year:2022, count:1828, breakout:37.6, green:46.1},
+  {year:2023, count:1958, breakout:38.5, green:42.5},
+  {year:2024, count:2000, breakout:39.0, green:42.0},
+  {year:2025, count:1998, breakout:34.4, green:40.0},
+];
+
+const yoyC = document.getElementById('yoy-chart');
+yoyData.forEach(d => {
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  const pct = Math.min((d.breakout / 50) * 100, 100);
+  const color = d.breakout > 40 ? 'var(--accent-green)' : d.breakout > 37 ? 'var(--accent-amber)' : 'var(--accent-red)';
+  row.innerHTML = `<div class="bar-label">${d.year} (n=${d.count.toLocaleString()})</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color}">${d.breakout}%</div></div>`;
+  yoyC.appendChild(row);
+});
+
+// Float chart
+const floatData = [
+  {label:'0-1M', breakout:16.9, n:361},
+  {label:'1-3M', breakout:25.4, n:958},
+  {label:'3-5M', breakout:25.9, n:775},
+  {label:'5-10M', breakout:32.9, n:1518},
+  {label:'20-50M', breakout:41.3, n:2268},
+  {label:'50-100M', breakout:49.2, n:1570},
+  {label:'100-200M', breakout:51.7, n:1165},
+  {label:'200-500M', breakout:57.4, n:658},
+  {label:'500M-1B', breakout:53.6, n:168},
+];
+
+const floatC = document.getElementById('float-chart');
+floatData.forEach(d => {
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  const pct = Math.min((d.breakout / 65) * 100, 100);
+  const color = d.breakout > 45 ? 'var(--accent-green)' : d.breakout > 30 ? 'var(--accent-amber)' : 'var(--accent-red)';
+  row.innerHTML = `<div class="bar-label">${d.label} (n=${d.n.toLocaleString()})</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color}">${d.breakout}%</div></div>`;
+  floatC.appendChild(row);
+});
+</script>
+
+</body>
+</html>
